@@ -26,13 +26,13 @@ public class TrucksDistributionController {
 
     // TODO unhappy path
     @PostMapping("/register/truck")
-    public Mono<RegisterTruckResult> registerTruckResult(@RequestBody TruckArrived truckArrived) {
+    public Mono<RegisterTruckResult> registerTruck(@RequestBody TruckArrived truckArrived) {
         return truckDistributionService.registerTruck(truckArrived);
     }
 
     // TODO unhappy path
     @PostMapping("/register/cargo")
-    public Mono<RegisterCargoResult> registerCargoResult(@RequestBody CargoArrived cargoArrived) {
+    public Mono<RegisterCargoResult> registerCargo(@RequestBody CargoArrived cargoArrived) {
         return truckDistributionService.registerCargo(cargoArrived);
     }
 
