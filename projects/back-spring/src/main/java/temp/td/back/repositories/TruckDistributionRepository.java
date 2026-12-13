@@ -8,9 +8,9 @@ import temp.td.back.dtos.Truck;
 import java.math.BigDecimal;
 
 public interface TruckDistributionRepository {
-    Mono<Void> createTruck(Truck truck);
-    Mono<Void> createCargo(Cargo cargo);
-    Mono<Void> createAssignment(Assignment assignment);
+    Mono<Void> registerTruck(Truck truck);
+    Mono<Void> registerCargo(Cargo cargo);
+    Mono<Assignment> createAssignment(Assignment assignment);
     Mono<Truck> getLightestTruckForWeight(BigDecimal weight);
     Mono<Cargo> getHeaviestCargoForCapacity(BigDecimal capacity);
 }

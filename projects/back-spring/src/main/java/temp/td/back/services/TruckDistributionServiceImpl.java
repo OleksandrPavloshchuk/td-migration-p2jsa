@@ -1,34 +1,47 @@
 package temp.td.back.services;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+import temp.td.back.dtos.Assignment;
 import temp.td.back.dtos.Cargo;
 import temp.td.back.dtos.Truck;
 import temp.td.back.events.input.CargoArrived;
 import temp.td.back.events.input.TruckArrived;
-import temp.td.back.events.output.CargoWaits;
-import temp.td.back.events.output.RegisterCargoResult;
-import temp.td.back.events.output.RegisterTruckResult;
-import temp.td.back.events.output.TruckWaits;
+import temp.td.back.events.output.*;
+import temp.td.back.repositories.TruckDistributionRepository;
 
 @Service
 public class TruckDistributionServiceImpl implements TruckDistributionService {
 
-    // TODO use repository
+    private final TruckDistributionRepository repository;
+
+    @Autowired
+    public TruckDistributionServiceImpl(TruckDistributionRepository repository) {
+        this.repository = repository;
+    }
 
     @Override
     public Mono<RegisterCargoResult> registerCargo(CargoArrived cargoArrived) {
         final Cargo cargo = cargoArrived.cargo();
-        // TODO
-        final CargoWaits cargoWaits = new CargoWaits(cargo);
-        return Mono.just(cargoWaits);
+
+        return repository
+                .registerCargo(cargo)
+                .then(repository.getLightestTruckForWeight(cargo.weight()))
+                .flatMap(truck -> repository.createAssignment(new Assignment(truck, cargo)))
+                .<RegisterCargoResult>map(AssignmentCreated::new)
+                .switchIfEmpty(Mono.just(new CargoWaits(cargo)));
     }
 
     @Override
     public Mono<RegisterTruckResult> registerTruck(TruckArrived truckArrived) {
         final Truck truck = truckArrived.truck();
-        // TODO
-        final TruckWaits truckWaits = new TruckWaits(truck);
-        return Mono.just(truckWaits);
+
+        return repository
+                .registerTruck(truck)
+                .then(repository.getHeaviestCargoForCapacity(truck.capacity()))
+                .flatMap(cargo -> repository.createAssignment(new Assignment(truck, cargo)))
+                .<RegisterTruckResult>map(AssignmentCreated::new)
+                .switchIfEmpty(Mono.just(new TruckWaits(truck)));
     }
 }

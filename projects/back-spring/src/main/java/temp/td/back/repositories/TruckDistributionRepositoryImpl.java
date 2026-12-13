@@ -1,7 +1,7 @@
 package temp.td.back.repositories;
 
 import io.r2dbc.spi.Connection;
-import org.jspecify.annotations.NonNull;
+import io.r2dbc.spi.Row;
 import org.reactivestreams.Publisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.r2dbc.core.DatabaseClient;
@@ -25,45 +25,84 @@ public class TruckDistributionRepositoryImpl implements TruckDistributionReposit
     }
 
     @Override
-    public Mono<Void> createTruck(Truck truck) {
-        final Function<Connection, Publisher<?>> insert = connection -> connection
+    public Mono<Void> registerTruck(Truck truck) {
+        return executeInTransaction(connection -> connection
                 .createStatement("INSERT INTO trucks(name, capacity) VALUES (:name, :capacity)")
                 .bind("name", truck.name())
                 .bind("capacity", truck.capacity())
-                .execute();
-        return databaseClient
-                .inConnection(connection -> doInTransaction(connection, insert))
-                .then();
+                .execute());
     }
 
     @Override
-    public Mono<Void> createCargo(Cargo cargo) {
-        final Function<Connection, Publisher<?>> insert = connection -> connection
+    public Mono<Void> registerCargo(Cargo cargo) {
+        return executeInTransaction(connection -> connection
                 .createStatement("INSERT INTO cargos(name, weight) VALUES (:name, :weight)")
                 .bind("name", cargo.name())
                 .bind("weight", cargo.weight())
-                .execute();
-        return databaseClient
-                .inConnection(connection -> doInTransaction(connection, insert))
-                .then();
+                .execute());
     }
 
     @Override
-    public Mono<Void> createAssignment(Assignment assignment) {
-        return null;
+    public Mono<Assignment> createAssignment(Assignment assignment) {
+        return executeInTransaction(connection -> connection
+                .createStatement("INSERT INTO assignments(truck_name, cargo_name) VALUES (:truck, :cargo)")
+                .bind("truck", assignment.truck().name())
+                .bind("cargo", assignment.cargo().name())
+                .execute())
+                .then(Mono.just(assignment));
     }
 
     @Override
     public Mono<Truck> getLightestTruckForWeight(BigDecimal weight) {
-        return null;
+        return databaseClient
+                .sql(
+                        " SELECT t.name AS name, t.capacity AS capacity FROM trucks AS t " +
+                                " WHERE t.capacity >= :weight " +
+                                " AND t.name NOT IN (SELECT a.truck_name FROM assignments AS a) " +
+                                " ORDER BY t.capacity " +
+                                " LIMIT 1 "
+                )
+                .bind("weight", weight)
+                .map((row, _) -> createTruckFromRow(row))
+                .first();
     }
 
     @Override
     public Mono<Cargo> getHeaviestCargoForCapacity(BigDecimal capacity) {
-        return null;
+        return databaseClient
+                .sql(
+                        " SELECT c.name AS name, c.weight AS weight FROM cargos AS c " +
+                                " WHERE c.weight <= :capacity " +
+                                " AND c.name NOT IN (SELECT a.cargo_name FROM assignments AS a) " +
+                                " ORDER BY c.weight DESC " +
+                                " LIMIT 1 "
+                )
+                .bind("capacity", capacity)
+                .map((row, _) -> createCargoFromRow(row))
+                .first();
     }
 
-    private static Mono<Void> doInTransaction(
+/*
+    @Override
+    public Flux<Truck> getUnassignedTrucks() {
+        return databaseClient.sql(
+                        "select name, capacity from trucks where name not in (select truck_name from assignments)"
+                )
+                .map((row, metadata) -> createTruckFromRow(row))
+                .all();
+    }
+
+ */
+
+    private Mono<Void> executeInTransaction(
+            Function<Connection, Publisher<?>> operation
+    ) {
+        return databaseClient
+                .inConnection(connection -> executeInTransaction(connection, operation))
+                .then();
+    }
+
+    private static Mono<Void> executeInTransaction(
             Connection connection,
             Function<Connection, Publisher<?>> operation
     ) {
@@ -73,4 +112,19 @@ public class TruckDistributionRepositoryImpl implements TruckDistributionReposit
                 .onErrorResume(err ->
                         Mono.from(connection.rollbackTransaction()).then(Mono.error(err)));
     }
+
+    private static Truck createTruckFromRow(Row row) {
+        return new Truck(
+                row.get("name", String.class),
+                row.get("capacity", BigDecimal.class)
+        );
+    }
+
+    private static Cargo createCargoFromRow(Row row) {
+        return new Cargo(
+                row.get("name", String.class),
+                row.get("weight", BigDecimal.class)
+        );
+    }
+
 }
