@@ -1,8 +1,6 @@
 package temp.td.back.repositories;
 
-import io.r2dbc.spi.Connection;
 import io.r2dbc.spi.Row;
-import org.reactivestreams.Publisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.stereotype.Repository;
@@ -13,7 +11,6 @@ import temp.td.back.dtos.Cargo;
 import temp.td.back.dtos.Truck;
 
 import java.math.BigDecimal;
-import java.util.function.Function;
 
 @Repository
 public class TruckDistributionRepositoryImpl implements TruckDistributionRepository {
@@ -27,30 +24,41 @@ public class TruckDistributionRepositoryImpl implements TruckDistributionReposit
 
     @Override
     public Mono<Void> registerTruck(Truck truck) {
-        return executeInTransaction(connection -> connection
-                .createStatement("INSERT INTO trucks(name, capacity) VALUES (:name, :capacity)")
-                .bind("name", truck.name())
-                .bind("capacity", truck.capacity())
-                .execute());
+        return databaseClient
+                .inConnection(connection -> Flux.from(
+                                connection.createStatement("INSERT INTO trucks(name, capacity) VALUES (:name, :capacity)")
+                                        .bind("name", truck.name())
+                                        .bind("capacity", truck.capacity())
+                                        .execute())
+                        .concatMap(result -> Mono.from(result.getRowsUpdated()))
+                        .then()
+                );
     }
 
     @Override
     public Mono<Void> registerCargo(Cargo cargo) {
-        return executeInTransaction(connection -> connection
-                .createStatement("INSERT INTO cargos(name, weight) VALUES (:name, :weight)")
-                .bind("name", cargo.name())
-                .bind("weight", cargo.weight())
-                .execute());
+        return databaseClient
+                .inConnection(connection -> Flux.from(
+                                connection.createStatement("INSERT INTO cargos(name, weight) VALUES (:name, :weight)")
+                                        .bind("name", cargo.name())
+                                        .bind("weight", cargo.weight())
+                                        .execute())
+                        .concatMap(result -> Mono.from(result.getRowsUpdated()))
+                        .then()
+                );
     }
 
     @Override
     public Mono<Assignment> createAssignment(Assignment assignment) {
-        return executeInTransaction(connection -> connection
-                .createStatement("INSERT INTO assignments(truck_name, cargo_name) VALUES (:truck, :cargo)")
-                .bind("truck", assignment.truck().name())
-                .bind("cargo", assignment.cargo().name())
-                .execute())
-                .then(Mono.just(assignment));
+        return databaseClient
+                .inConnection(connection -> Flux.from(
+                                connection.createStatement("INSERT INTO assignments(truck_name, cargo_name) VALUES (:truck, :cargo)")
+                                        .bind("truck", assignment.truck().name())
+                                        .bind("cargo", assignment.cargo().name())
+                                        .execute())
+                        .concatMap(result -> Mono.from(result.getRowsUpdated()))
+                        .then(Mono.just(assignment))
+                );
     }
 
     @Override
@@ -128,25 +136,6 @@ public class TruckDistributionRepositoryImpl implements TruckDistributionReposit
                                 row.get("weight", BigDecimal.class))
                 ))
                 .all();
-    }
-
-    private Mono<Void> executeInTransaction(
-            Function<Connection, Publisher<?>> operation
-    ) {
-        return databaseClient
-                .inConnection(connection -> executeInTransaction(connection, operation))
-                .then();
-    }
-
-    private static Mono<Void> executeInTransaction(
-            Connection connection,
-            Function<Connection, Publisher<?>> operation
-    ) {
-        return Mono.from(connection.beginTransaction())
-                .thenMany(operation.apply(connection))
-                .then(Mono.from(connection.commitTransaction()))
-                .onErrorResume(err ->
-                        Mono.from(connection.rollbackTransaction()).then(Mono.error(err)));
     }
 
     private static Truck createTruckFromRow(Row row) {
