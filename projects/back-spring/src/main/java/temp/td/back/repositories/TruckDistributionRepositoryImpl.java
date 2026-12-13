@@ -6,6 +6,7 @@ import org.reactivestreams.Publisher;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import temp.td.back.dtos.Assignment;
 import temp.td.back.dtos.Cargo;
@@ -82,17 +83,52 @@ public class TruckDistributionRepositoryImpl implements TruckDistributionReposit
                 .first();
     }
 
-/*
     @Override
-    public Flux<Truck> getUnassignedTrucks() {
-        return databaseClient.sql(
-                        "select name, capacity from trucks where name not in (select truck_name from assignments)"
+    public Flux<Cargo> getFreeCargos() {
+        return databaseClient
+                .sql(
+                        " SELECT name, weight FROM cargos " +
+                                " WHERE name NOT IN (SELECT cargo_name FROM assignments) " +
+                                " ORDER BY name"
                 )
-                .map((row, metadata) -> createTruckFromRow(row))
+                .map((row, _) -> createCargoFromRow(row))
                 .all();
     }
 
- */
+    @Override
+    public Flux<Truck> getFreeTrucks() {
+        return databaseClient
+                .sql(
+                        " SELECT name, capacity FROM trucks " +
+                                " WHERE name NOT IN (SELECT truck_name FROM assignments) " +
+                                " ORDER BY name"
+                )
+                .map((row, _) -> createTruckFromRow(row))
+                .all();
+    }
+
+    @Override
+    public Flux<Assignment> getAssignments() {
+        return databaseClient
+                .sql(
+                        " SELECT " +
+                                " a.truck_name AS truck_name, t.capacity AS capacity, " +
+                                " a.cargo_name AS cargo_name, c.weight AS weight " +
+                                " FROM assignments AS a " +
+                                " LEFT OUTER JOIN trucks AS t ON t.name=a.truck_name " +
+                                " LEFT OUTER JOIN cargos AS c ON c.name=a.cargo_name " +
+                                " ORDER BY a.truck_name, a.cargo_name "
+                )
+                .map((row, _) -> new Assignment(
+                        new Truck(
+                                row.get("truck_name", String.class),
+                                row.get("capacity", BigDecimal.class)),
+                        new Cargo(
+                                row.get("cargo_name", String.class),
+                                row.get("weight", BigDecimal.class))
+                ))
+                .all();
+    }
 
     private Mono<Void> executeInTransaction(
             Function<Connection, Publisher<?>> operation

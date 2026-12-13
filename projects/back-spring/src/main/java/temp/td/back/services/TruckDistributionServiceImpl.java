@@ -2,6 +2,7 @@ package temp.td.back.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import temp.td.back.dtos.Assignment;
 import temp.td.back.dtos.Cargo;
@@ -43,5 +44,20 @@ public class TruckDistributionServiceImpl implements TruckDistributionService {
                 .flatMap(cargo -> repository.createAssignment(new Assignment(truck, cargo)))
                 .<RegisterTruckResult>map(AssignmentCreated::new)
                 .switchIfEmpty(Mono.just(new TruckWaits(truck)));
+    }
+
+    @Override
+    public Flux<Cargo> getFreeCargos() {
+        return repository.getFreeCargos();
+    }
+
+    @Override
+    public Flux<Truck> getFreeTrucks() {
+        return repository.getFreeTrucks();
+    }
+
+    @Override
+    public Flux<Assignment> getAssignments() {
+        return repository.getAssignments();
     }
 }
