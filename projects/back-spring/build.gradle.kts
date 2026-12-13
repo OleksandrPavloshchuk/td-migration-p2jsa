@@ -9,3 +9,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-r2dbc")
     runtimeOnly("org.mariadb:r2dbc-mariadb:1.1.4")
 }
+
+springBoot {
+    mainClass.set("temp.td.back.Application")
+}
