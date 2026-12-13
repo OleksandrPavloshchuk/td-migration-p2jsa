@@ -15,11 +15,19 @@
 
 ### Проекти
 
-
 |Назва|Призначення|
 |-------|------|
 |`source-php`|стартовий прототип - моноліт на PHP|
 |`back-spring`|бекенд на Spring|
 |`front-php`|фронтенд на PHP, що взаємодіє із бекендом|
 |`front-angular`|фронтенд на Angular, що взаємодіє із бекендом|
+
+### Застосунки
+|Запуск|URL|Призначення|
+|------|---|-----------|
+|```./scripts/start-source-php.sh```|[http://localhost:8180](http://localhost:8180)|стартовий PHP-моноліт|
+|```./scripts/start-back.sh```|[http://localhost:8181](http://localhost:8181)|Spring-бек (**TODO**)|
+|```./scripts/start-front-php.sh```|[http://localhost:8182](http://localhost:8182)|PHP-фронт (**TODO**)|
+|```./scripts/start-front-angular.sh```|[http://localhost:5173](http://localhost:5173)|Angular-фронт (**TODO**)|
+
 
