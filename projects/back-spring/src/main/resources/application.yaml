@@ -1,0 +1,8 @@
+server:
+  port: 8181
+
+spring:
+  r2dbc:
+    url: r2dbc:mariadb://localhost:3306/td
+    username: root
+    password: tdpasswd

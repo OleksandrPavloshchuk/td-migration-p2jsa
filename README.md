@@ -1,4 +1,4 @@
-# t-migration-p2jsa
+# td-migration-p2jsa
 
 ## Призначення проєкту
 Практикум з міграції проєкту TrucksDispatch від моноліту PHP до фронт-бек архітектури, заснованої на Spring Boot та Angular.
