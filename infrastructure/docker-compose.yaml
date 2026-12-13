@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:latest
+    container_name: td-mysql-container
+    environment:
+      MYSQL_ROOT_PASSWORD: tdpasswd
+      MYSQL_DATABASE: td
+    ports:
+      - "3316:3306"
+    volumes:
+      - td_mysql_data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:rw
+    networks:
+      - tutorial-net
+    restart: always
+
+volumes:
+  td_mysql_data:
+
+networks:
+  tutorial-net:
+    driver: bridge

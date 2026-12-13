@@ -1,0 +1,9 @@
+**/.idea/
+**/.gradle/
+**/gradle/
+**/build/
+**/gradlew
+**/gradlew.bat
+**/node_modules
+**/package-lock.json
+
