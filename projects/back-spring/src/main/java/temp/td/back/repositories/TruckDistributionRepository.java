@@ -1,27 +1,28 @@
 package temp.td.back.repositories;
 
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 import temp.td.back.dtos.Assignment;
 import temp.td.back.dtos.Cargo;
 import temp.td.back.dtos.Truck;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 public interface TruckDistributionRepository {
-    Mono<Void> registerTruck(Truck truck);
 
-    Mono<Void> registerCargo(Cargo cargo);
+    void registerTruck(Truck truck);
 
-    Mono<Assignment> createAssignment(Assignment assignment);
+    void registerCargo(Cargo cargo);
 
-    Mono<Truck> getLightestTruckForWeight(BigDecimal weight);
+    void createAssignment(Assignment assignment);
 
-    Mono<Cargo> getHeaviestCargoForCapacity(BigDecimal capacity);
+    Optional<Truck> getLightestTruckForWeight(BigDecimal weight);
 
-    Flux<Cargo> getFreeCargos();
+    Optional<Cargo> getHeaviestCargoForCapacity(BigDecimal capacity);
 
-    Flux<Truck> getFreeTrucks();
+    List<Cargo> getFreeCargos();
 
-    Flux<Assignment> getAssignments();
+    List<Truck> getFreeTrucks();
+
+    List<Assignment> getAssignments();
 }

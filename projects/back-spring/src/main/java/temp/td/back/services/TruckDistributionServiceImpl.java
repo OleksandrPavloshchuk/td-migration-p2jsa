@@ -2,8 +2,6 @@ package temp.td.back.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 import temp.td.back.dtos.Assignment;
 import temp.td.back.dtos.Cargo;
 import temp.td.back.dtos.Truck;
@@ -11,6 +9,9 @@ import temp.td.back.events.input.CargoArrived;
 import temp.td.back.events.input.TruckArrived;
 import temp.td.back.events.output.*;
 import temp.td.back.repositories.TruckDistributionRepository;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TruckDistributionServiceImpl implements TruckDistributionService {
@@ -23,41 +24,45 @@ public class TruckDistributionServiceImpl implements TruckDistributionService {
     }
 
     @Override
-    public Mono<RegisterCargoResult> registerCargo(CargoArrived cargoArrived) {
+    public RegisterCargoResult registerCargo(CargoArrived cargoArrived) {
         final Cargo cargo = cargoArrived.cargo();
-
-        return repository
-                .registerCargo(cargo)
-                .then(repository.getLightestTruckForWeight(cargo.weight()))
-                .flatMap(truck -> repository.createAssignment(new Assignment(truck, cargo)))
-                .<RegisterCargoResult>map(AssignmentCreated::new)
-                .switchIfEmpty(Mono.just(new CargoWaits(cargo)));
+        repository.registerCargo(cargo);
+        final Optional<Truck> truckOpt = repository.getLightestTruckForWeight(cargo.weight());
+        if (truckOpt.isPresent()) {
+            final Assignment assignment = new Assignment(truckOpt.get(), cargo);
+            repository.createAssignment(assignment);
+            return new AssignmentCreated(assignment);
+        } else {
+            return new CargoWaits(cargo);
+        }
     }
 
     @Override
-    public Mono<RegisterTruckResult> registerTruck(TruckArrived truckArrived) {
+    public RegisterTruckResult registerTruck(TruckArrived truckArrived) {
         final Truck truck = truckArrived.truck();
-
-        return repository
-                .registerTruck(truck)
-                .then(repository.getHeaviestCargoForCapacity(truck.capacity()))
-                .flatMap(cargo -> repository.createAssignment(new Assignment(truck, cargo)))
-                .<RegisterTruckResult>map(AssignmentCreated::new)
-                .switchIfEmpty(Mono.just(new TruckWaits(truck)));
+        repository.registerTruck(truck);
+        final Optional<Cargo> cargoOpt = repository.getHeaviestCargoForCapacity(truck.capacity());
+        if (cargoOpt.isPresent()) {
+            final Assignment assignment = new Assignment(truck, cargoOpt.get());
+            repository.createAssignment(assignment);
+            return new AssignmentCreated(assignment);
+        } else {
+            return new TruckWaits(truck);
+        }
     }
 
     @Override
-    public Flux<Cargo> getFreeCargos() {
+    public List<Cargo> getFreeCargos() {
         return repository.getFreeCargos();
     }
 
     @Override
-    public Flux<Truck> getFreeTrucks() {
+    public List<Truck> getFreeTrucks() {
         return repository.getFreeTrucks();
     }
 
     @Override
-    public Flux<Assignment> getAssignments() {
+    public List<Assignment> getAssignments() {
         return repository.getAssignments();
     }
 }

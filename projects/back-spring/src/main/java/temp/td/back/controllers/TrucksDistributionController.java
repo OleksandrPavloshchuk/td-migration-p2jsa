@@ -5,8 +5,6 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 import temp.td.back.dtos.Assignment;
 import temp.td.back.dtos.Cargo;
 import temp.td.back.dtos.Truck;
@@ -16,6 +14,7 @@ import temp.td.back.events.output.RegisterCargoResult;
 import temp.td.back.events.output.RegisterTruckResult;
 import temp.td.back.services.TruckDistributionService;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -29,30 +28,28 @@ public class TrucksDistributionController {
         this.truckDistributionService = truckDistributionService;
     }
 
-    // TODO unhappy path
     @PostMapping("/register/truck")
-    public Mono<RegisterTruckResult> registerTruck(@RequestBody TruckArrived truckArrived) {
+    public RegisterTruckResult registerTruck(@RequestBody TruckArrived truckArrived) {
         return truckDistributionService.registerTruck(truckArrived);
     }
 
-    // TODO unhappy path
     @PostMapping("/register/cargo")
-    public Mono<RegisterCargoResult> registerCargo(@RequestBody CargoArrived cargoArrived) {
+    public RegisterCargoResult registerCargo(@RequestBody CargoArrived cargoArrived) {
         return truckDistributionService.registerCargo(cargoArrived);
     }
 
     @GetMapping("/free/cargos")
-    public Flux<Cargo> getFreeCargos() {
+    public List<Cargo> getFreeCargos() {
         return truckDistributionService.getFreeCargos();
     }
 
     @GetMapping("/free/trucks")
-    public Flux<Truck> getFreeTrucks() {
+    public List<Truck> getFreeTrucks() {
         return truckDistributionService.getFreeTrucks();
     }
 
     @GetMapping("/assignments")
-    public Flux<Assignment> getAssignments() {
+    public List<Assignment> getAssignments() {
         return truckDistributionService.getAssignments();
     }
 

@@ -2,7 +2,8 @@ server:
   port: 8181
 
 spring:
-  r2dbc:
-    url: r2dbc:mariadb://localhost:3316/td?allowPublicKeyRetrieval=true
+  datasource:
+    url: jdbc:mysql://localhost:3316/td
     username: root
     password: tdpasswd
+    driver-class-name: com.mysql.cj.jdbc.Driver
