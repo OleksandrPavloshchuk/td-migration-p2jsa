@@ -29,12 +29,3 @@ $trucks = fetch("http://localhost:8181/td/free/trucks");
 </table>
 </body>
 </html>
-
-<!--
-/* TODO use it
-function h(string $value): string
-{
-return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-}
-*/
--->

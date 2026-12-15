@@ -18,34 +18,35 @@ $title = $is_action ? 'Вантаж зареєстровано' : 'Прибув 
     $name = $_POST["name"];
     $weight = $_POST["weight"];
 
-    include_once __DIR__ . "/DispatchService.php";
+    include_once __DIR__ . "/utils.php";
 
     $cargo = new Cargo($name, floatval($weight));
     $cargoArrived = new CargoArrived($cargo);
-    $registration_result = (new DispatchService())->registerCargo($cargoArrived);
 
-    function cargoWaitsMessage(Cargo $cargo): string
+    $registration_result = post("http://localhost:8181/td/register/cargo", $cargoArrived);
+
+    function cargoWaitsMessage($cargo): string
     {
-        $name = $cargo->name;
-        $weight = $cargo->weight;
+        $name = $cargo['name'];
+        $weight = $cargo['weight'];
         return "Вантаж \"$name\" вагою $weight очікує призначення.";
     }
 
-    function assignmentCreatedMessage(Assignment $assignment): string
+    function assignmentCreatedMessage($assignment): string
     {
-        $truck_name = $assignment->truck->name;
-        $capacity = $assignment->truck->capacity;
-        $cargo_name = $assignment->cargo->name;
-        $weight = $assignment->cargo->weight;
+        $truck_name = $assignment['truck']['name'];
+        $capacity = $assignment['truck']['capacity'];
+        $cargo_name = $assignment['cargo']['name'];
+        $weight = $assignment['cargo']['weight'];
 
         return "Вантаж \"$cargo_name\" вагою $weight призначено на вантажівку \"$truck_name\" вантажопідоймністю $capacity.";
     }
 
-    function message(AssignmentCreated|CargoWaits $registration_result): string
+    function message($registration_result): string
     {
-        return ($registration_result instanceof CargoWaits)
-                ? cargoWaitsMessage($registration_result->cargo)
-                : assignmentCreatedMessage($registration_result->assignment);
+        return (isset($registration_result['cargo']))
+                ? cargoWaitsMessage($registration_result['cargo'])
+                : assignmentCreatedMessage($registration_result['assignment']);
     }
 
     ?>
