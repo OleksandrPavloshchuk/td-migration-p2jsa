@@ -12,8 +12,8 @@
     <li><a href="new-truck.php">Прибула вантажівка</a></li>
     <li><a href="new-cargo.php">Прибув вантаж</a></li>
     <li><a href="assignments.php">Призначені замовлення</a></li>
-    <li><a href="free-trucks.php">Вільні вантажівки</a></li>
-    <li><a href="free-cargos.php">Вільні вантажі</a></li>
+    <li><a href="free-trucks.php">Нерозподілені вантажівки</a></li>
+    <li><a href="free-cargos.php">Нерозподілені вантажі</a></li>
 </ul>
 </body>
 </html>

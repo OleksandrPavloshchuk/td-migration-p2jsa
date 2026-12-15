@@ -1,17 +1,17 @@
 <?php
-include_once __DIR__ . "/DispatchService.php";
-$assignments = (new DispatchService())->getAssignments();
+include_once __DIR__ . "/utils.php";
+$assignments = fetch("http://localhost:8181/td/assignments");
 ?>
 
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <title>Розподілені вантажі</title>
+    <title>Призначені замовлення</title>
 </head>
 <body>
 <a href="index.php">Головна сторінка</a>
-<h1>Розподілені вантажі</h1>
+<h1>Призначені замовлення</h1>
 <hr/>
 <table>
     <thead>
@@ -24,21 +24,13 @@ $assignments = (new DispatchService())->getAssignments();
     </thead>
     <?php foreach ($assignments as $assignment): ?>
         <tr>
-            <td><?= $assignment->truck->name ?></td>
-            <td><?= $assignment->truck->capacity ?></td>
-            <td><?= $assignment->cargo->name ?></td>
-            <td><?= $assignment->cargo->weight ?></td>
+            <td><?= h($assignment->truck->name) ?></td>
+            <td><?= h($assignment->truck->capacity) ?></td>
+            <td><?= h($assignment->cargo->name) ?></td>
+            <td><?= h($assignment->cargo->weight) ?></td>
         </tr>
     <?php endforeach; ?>
 </table>
+
 </body>
 </html>
-
-<!--
-/* TODO use it
-function h(string $value): string
-{
-return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-}
-*/
--->

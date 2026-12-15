@@ -1,13 +1,13 @@
 <?php
-include_once __DIR__ . "/DispatchService.php";
-$cargos = (new DispatchService())->getFreeCargos();
+require_once __DIR__ . "/utils.php";
+$cargos = fetch("http://localhost:8181/td/free/cargos");
 ?>
 
 <!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <title>Нерозподілені вантажівки</title>
+    <title>Нерозподілені вантажі</title>
 </head>
 <body>
 <a href="index.php">Головна сторінка</a>
@@ -22,19 +22,10 @@ $cargos = (new DispatchService())->getFreeCargos();
     </thead>
     <?php foreach ($cargos as $cargo): ?>
         <tr>
-            <td><?= $cargo->name ?></td>
-            <td><?= $cargo->weight ?></td>
+            <td><?= h($cargo->name) ?></td>
+            <td><?= h($cargo->weight) ?></td>
         </tr>
     <?php endforeach; ?>
 </table>
 </body>
 </html>
-
-<!--
-/* TODO use it
-function h(string $value): string
-{
-return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-}
-*/
--->

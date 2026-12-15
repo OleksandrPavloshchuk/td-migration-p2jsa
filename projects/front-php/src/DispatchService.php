@@ -42,19 +42,4 @@ class DispatchService
             return new CargoWaits($cargoArrived->cargo);
         }
     }
-
-    public function getAssignments(): array {
-        $repository = new Repository(Database::connect());
-        return $repository->getAssignments();
-    }
-
-    public function getFreeTrucks(): array {
-        $repository = new Repository(Database::connect());
-        return $repository->getFreeTrucks();
-    }
-
-    public function getFreeCargos(): array {
-        $repository = new Repository(Database::connect());
-        return $repository->getFreeCargos();
-    }
 }

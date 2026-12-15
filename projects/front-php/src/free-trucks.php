@@ -1,6 +1,6 @@
 <?php
-include_once __DIR__ . "/DispatchService.php";
-$trucks = (new DispatchService())->getFreeTrucks();
+require_once __DIR__ . "/utils.php";
+$trucks = fetch("http://localhost:8181/td/free/trucks");
 ?>
 
 <!DOCTYPE html>
@@ -22,8 +22,8 @@ $trucks = (new DispatchService())->getFreeTrucks();
     </thead>
     <?php foreach ($trucks as $truck): ?>
         <tr>
-            <td><?= $truck->name ?></td>
-            <td><?= $truck->capacity ?></td>
+            <td><?= h($truck->name) ?></td>
+            <td><?= h($truck->capacity) ?></td>
         </tr>
     <?php endforeach; ?>
 </table>
